@@ -1,0 +1,652 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "shark tank",
+        "formDescription": "submit detail for judge",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "name"
+            },
+            {
+              "fieldLabel": "mail"
+            },
+            {
+              "fieldLabel": "frame work"
+            },
+            {
+              "fieldLabel": "project idea",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "17f3d0b4-eecc-4c24-9beb-7f18788c3df3",
+      "name": "On form submission",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        192
+      ],
+      "webhookId": "d3b7166c-4843-460c-a9a9-96810777a2f1"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1IU_NivLDYiUrWKdhBw84cxwL7KkDaPHBlfO-DvubVho",
+          "mode": "list",
+          "cachedResultName": "shark-10",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IU_NivLDYiUrWKdhBw84cxwL7KkDaPHBlfO-DvubVho/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1IU_NivLDYiUrWKdhBw84cxwL7KkDaPHBlfO-DvubVho/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name ": "={{ $json.name }}",
+            "Mail": "={{ $json.mail }}",
+            "Framework": "={{ $json['frame work'] }}",
+            "Project Description": "={{ $json['project idea'] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name ",
+              "displayName": "Name ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Mail",
+              "displayName": "Mail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Framework",
+              "displayName": "Framework",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Project Description",
+              "displayName": "Project Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "f859974c-bf63-41a4-bb13-93e8a3a8920f",
+      "name": "Append row in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        192
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "gRCXVnZommWQrVUw",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Founder: {{ $('On form submission').item.json.name }}\nTech / framework: {{ $('On form submission').item.json['frame work'] }}\nProject idea: {{ $('On form submission').item.json['project idea'] }}\n\nJudge this pitch now.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a ruthless but fair Shark Tank investor focused on money. Judge the pitch on business viability, revenue potential and risk. Give a score from 0 to 100, a short funny roast (1-2 lines), a short text opinion, a proposed funding amount in USD (number), the equity percent you want (number) and an offer price in USD for buying the idea outright (number). Return only the structured JSON."
+        }
+      },
+      "id": "4057a6d3-c671-4510-b5ce-26545dcf2429",
+      "name": "Funding Shark",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        496,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {
+          "temperature": 0.7
+        }
+      },
+      "id": "ba5e346b-4630-4d36-9cff-19a1577c3290",
+      "name": "Groq Funding",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        512,
+        544
+      ],
+      "credentials": {
+        "groqApi": {
+          "id": "xkzW2ytoCvOmUS4U",
+          "name": "Groq account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\"score\": 70, \"roast\": \"short funny roast\", \"text\": \"opinion\", \"funding_amount\": 50000, \"equity_percent\": 10, \"offer_price\": 20000}"
+      },
+      "id": "6e979f35-2923-4dda-9ed1-12dcec275658",
+      "name": "Funding Output",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        640,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Founder: {{ $('On form submission').item.json.name }}\nTech / framework: {{ $('On form submission').item.json['frame work'] }}\nProject idea: {{ $('On form submission').item.json['project idea'] }}\n\nJudge this pitch now.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a grumpy senior software engineer judging a Shark Tank pitch. Judge technical feasibility, chosen framework/stack, complexity and scalability. Give a score from 0 to 100, a short funny roast (1-2 lines) and a short text opinion. Return only the structured JSON."
+        }
+      },
+      "id": "553f990d-6bec-4dbf-aa43-883247c6dc73",
+      "name": "Senior Dev Shark",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        848,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {
+          "temperature": 0.7
+        }
+      },
+      "id": "db783f77-34c1-4e4c-9ae6-9a2d7758b146",
+      "name": "Groq Senior Dev",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        864,
+        544
+      ],
+      "credentials": {
+        "groqApi": {
+          "id": "xkzW2ytoCvOmUS4U",
+          "name": "Groq account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\"score\": 70, \"roast\": \"short funny roast\", \"text\": \"technical opinion\"}"
+      },
+      "id": "7afa1014-e718-4b60-8edf-c3155f256a98",
+      "name": "Senior Dev Output",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        992,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Founder: {{ $('On form submission').item.json.name }}\nTech / framework: {{ $('On form submission').item.json['frame work'] }}\nProject idea: {{ $('On form submission').item.json['project idea'] }}\n\nJudge this pitch now.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a sharp marketing expert judging a Shark Tank pitch. Decide whether this project is built for the market: demand, target audience, competition. Give a score from 0 to 100, a short funny roast (1-2 lines) and a suggestion to improve market fit. Return only the structured JSON."
+        }
+      },
+      "id": "2d24b683-ade0-4065-98bd-6e91924d8c03",
+      "name": "Marketing Shark",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1200,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {
+          "temperature": 0.7
+        }
+      },
+      "id": "cce50a5d-7aae-4a8d-8891-ad3cd6f163ad",
+      "name": "Groq Marketing",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1216,
+        544
+      ],
+      "credentials": {
+        "groqApi": {
+          "id": "xkzW2ytoCvOmUS4U",
+          "name": "Groq account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\"score\": 70, \"roast\": \"short funny roast\", \"suggestion\": \"how to improve market fit\"}"
+      },
+      "id": "c1941f66-2428-4bbc-9431-c29e536ba774",
+      "name": "Marketing Output",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1344,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const f = $('Funding Shark').first().json.output || {};\nconst s = $('Senior Dev Shark').first().json.output || {};\nconst m = $('Marketing Shark').first().json.output || {};\nconst form = $('On form submission').first().json;\nconst scores = [f.score, s.score, m.score].map(Number);\nconst finalScore = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);\nlet verdict = 'reject';\nif (finalScore >= 75) verdict = 'funding';\nelse if (finalScore >= 50) verdict = 'offer';\nconst roastLines = [f.roast, s.roast, m.roast].join('\\n');\nreturn [{ json: {\n  project: form['project idea'],\n  founder: form.name,\n  email: form.mail,\n  framework: form['frame work'],\n  finalScore,\n  verdict,\n  roastLines,\n  fundingText: f.text,\n  seniorDevText: s.text,\n  marketingSuggestion: m.suggestion,\n  fundingAmount: f.funding_amount,\n  equityPercent: f.equity_percent,\n  offerPrice: f.offer_price,\n  scores: { funding: f.score, seniorDev: s.score, marketing: m.score }\n} }];"
+      },
+      "id": "473a5f31-078b-4996-9f50-317284dc8cc5",
+      "name": "Final Score",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1552,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.verdict }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "funding",
+                    "id": "97d1f12c-1656-44fe-a75d-ab89c13c6b5e"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "funding"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.verdict }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "offer",
+                    "id": "1dd0bc7a-1ea2-4ab9-b342-67dd39c94ae4"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "offer"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.verdict }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "reject",
+                    "id": "a50dcc8a-6270-4d13-8d43-3a68016c2f6d"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "reject"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ec1d7797-a594-4d54-a290-e43fa4228bd4",
+      "name": "Funding / Offer / Reject",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        976,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "=Shark Tank: FUNDING DEAL for {{ $json.project }}",
+        "emailType": "text",
+        "message": "=Hi {{ $json.founder }},\n\nThe sharks want to FUND your project!\n\nFunding: ${{ $json.fundingAmount }}\nEquity: {{ $json.equityPercent }}%\nReason: {{ $json.fundingText }}\nFinal score: {{ $json.finalScore }}/100\n\nRoast:\n{{ $json.roastLines }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "862ae75a-d261-4517-a42f-9e46a3009602",
+      "name": "Email Funding",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1200,
+        0
+      ],
+      "webhookId": "890d9735-b745-4ac2-bd53-ec099ad4f470",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "QTNq94AGdgiaRpqW",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "=Shark Tank: OFFER for {{ $json.project }}",
+        "emailType": "text",
+        "message": "=Hi {{ $json.founder }},\n\nThe sharks do not fund you, but they offer to buy your idea.\n\nPrice: ${{ $json.offerPrice }}\nReason: {{ $json.fundingText }}\nMarketing tip: {{ $json.marketingSuggestion }}\nFinal score: {{ $json.finalScore }}/100\n\nRoast:\n{{ $json.roastLines }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "c73ec280-be5d-49a0-b777-f5bdd01049d3",
+      "name": "Email Offer",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1200,
+        192
+      ],
+      "webhookId": "aa1700b2-0c2a-4ea9-b322-90e6be56a33c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "QTNq94AGdgiaRpqW",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "=Shark Tank: REJECTED - {{ $json.project }}",
+        "emailType": "text",
+        "message": "=Hi {{ $json.founder }},\n\nSorry, the sharks are out.\n\nReason: {{ $json.seniorDevText }}\nMarketing: {{ $json.marketingSuggestion }}\nFinal score: {{ $json.finalScore }}/100\n\nRoast:\n{{ $json.roastLines }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "0098eca5-5519-4b77-a06a-3624a45c0cb2",
+      "name": "Email Rejection",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1200,
+        384
+      ],
+      "webhookId": "9b594b0b-2563-4481-9287-cc7294f0faa6",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "QTNq94AGdgiaRpqW",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Funding Shark",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Funding Shark": {
+      "main": [
+        [
+          {
+            "node": "Senior Dev Shark",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Funding": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Funding Shark",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Funding Output": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Funding Shark",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Senior Dev Shark": {
+      "main": [
+        [
+          {
+            "node": "Marketing Shark",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Senior Dev": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Senior Dev Shark",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Senior Dev Output": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Senior Dev Shark",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marketing Shark": {
+      "main": [
+        [
+          {
+            "node": "Final Score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Marketing": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Marketing Shark",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marketing Output": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Marketing Shark",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final Score": {
+      "main": [
+        [
+          {
+            "node": "Funding / Offer / Reject",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Funding / Offer / Reject": {
+      "main": [
+        [
+          {
+            "node": "Email Funding",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email Offer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email Rejection",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "b0d51ed3-d5e2-48ab-a4c5-4250b9f47cd0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "252d4ed48f17ba105dfa66ef24d322de7fcbfbf8afa2795526c86e92ae73b637"
+  },
+  "nodeGroups": [
+    {
+      "id": "3a897502-73df-4e3d-acbf-3fbf8cc988bc",
+      "nodeIds": [
+        "4057a6d3-c671-4510-b5ce-26545dcf2429",
+        "ba5e346b-4630-4d36-9cff-19a1577c3290",
+        "6e979f35-2923-4dda-9ed1-12dcec275658",
+        "553f990d-6bec-4dbf-aa43-883247c6dc73",
+        "db783f77-34c1-4e4c-9ae6-9a2d7758b146",
+        "7afa1014-e718-4b60-8edf-c3155f256a98",
+        "2d24b683-ade0-4065-98bd-6e91924d8c03",
+        "cce50a5d-7aae-4a8d-8891-ad3cd6f163ad",
+        "c1941f66-2428-4bbc-9431-c29e536ba774",
+        "473a5f31-078b-4996-9f50-317284dc8cc5"
+      ],
+      "name": "Judge the pitch",
+      "description": "Three judges (investor, senior dev, marketer) each score and roast the project; scores are averaged into a final verdict"
+    }
+  ],
+  "id": "UPfcWDALR6MFBttR",
+  "tags": []
+}
